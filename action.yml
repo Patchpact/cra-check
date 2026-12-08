@@ -1,0 +1,66 @@
+name: Patchpact CRA check
+description: SBOM, known and actively exploited vulnerabilities, security contact and support period, checked against the EU Cyber Resilience Act on every release.
+author: Patchpact
+branding:
+  icon: shield
+  color: blue
+inputs:
+  path:
+    description: Directory to scan.
+    default: .
+  sbom-file:
+    description: Where to write the CycloneDX SBOM (JSON).
+    default: patchpact-sbom.cdx.json
+  include-dev:
+    description: Include development dependencies in the SBOM (true/false). They are usually not shipped to users.
+    default: 'false'
+  fail-on:
+    description: 'Fail the step when: exploited (a dependency has an actively exploited vulnerability), critical, high, any, or none.'
+    default: exploited
+  security-contact:
+    description: Email or URL where people report vulnerabilities. Used in the generated SECURITY.md and security.txt.
+    default: ''
+  support-period-end:
+    description: 'End date of your declared support period (YYYY-MM-DD). CRA Art. 13(8): at least five years unless the product is used for less.'
+    default: ''
+  write-templates:
+    description: Write SECURITY.md and security.txt templates to patchpact-templates/ when they are missing (true/false). Never overwrites your files.
+    default: 'true'
+  osv-url:
+    description: OSV API base URL.
+    default: https://api.osv.dev
+  kev-url:
+    description: CISA Known Exploited Vulnerabilities catalogue (JSON).
+    default: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+  euvd-url:
+    description: ENISA EU Vulnerability Database search API, used for exploited vulnerabilities. Empty to disable.
+    default: https://euvdservices.enisa.europa.eu/api/search
+  comment-on-pr:
+    description: Post the report as one pull request comment, updated on every run (true/false). Needs "pull-requests: write".
+    default: 'true'
+  github-token:
+    description: Token used to comment on pull requests.
+    default: ${{ github.token }}
+  badge-file:
+    description: Where to write the readiness badge (SVG). Empty to disable.
+    default: patchpact-badge.svg
+  patchpact-token:
+    description: Upload key from the Patchpact dashboard (store it as a secret). When set, the SBOM from the default branch and tags is sent for daily monitoring and alerts.
+    default: ''
+  patchpact-url:
+    description: Patchpact dashboard address.
+    default: https://patchpact.com
+outputs:
+  sbom-path:
+    description: Path of the generated SBOM.
+  components:
+    description: Number of components in the SBOM.
+  vulnerabilities:
+    description: Number of known vulnerabilities found.
+  exploited:
+    description: Number of actively exploited vulnerabilities found.
+  readiness:
+    description: Readiness score from 0 to 100.
+runs:
+  using: node24
+  main: src/index.js

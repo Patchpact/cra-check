@@ -1,0 +1,10 @@
+{
+  "name": "patchpact-action",
+  "version": "0.1.0",
+  "description": "Cyber Resilience Act check for every release: SBOM, known and actively exploited vulnerabilities, security contact and support period.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.js" }
+}

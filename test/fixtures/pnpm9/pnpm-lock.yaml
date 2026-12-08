@@ -1,0 +1,37 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+
+importers:
+
+  .:
+    dependencies:
+      '@scope/ui':
+        specifier: 2.0.0
+        version: 2.0.0
+      lodash:
+        specifier: ^4.17.15
+        version: 4.17.15
+    devDependencies:
+      vitest:
+        specifier: ^1.0.0
+        version: 1.0.0(@types/node@20.0.0)
+
+packages:
+
+  '@scope/ui@2.0.0':
+    resolution: {integrity: sha512-x}
+
+  lodash@4.17.15:
+    resolution: {integrity: sha512-y}
+
+  minimist@1.2.0:
+    resolution: {integrity: sha512-z}
+
+  vitest@1.0.0:
+    resolution: {integrity: sha512-w}
+
+snapshots:
+
+  lodash@4.17.15: {}
