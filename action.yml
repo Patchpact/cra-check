@@ -1,5 +1,5 @@
 name: Patchpact CRA check
-description: SBOM, known and actively exploited vulnerabilities, security contact and support period, checked against the EU Cyber Resilience Act on every release.
+description: 'EU Cyber Resilience Act check: SBOM, known and actively exploited vulnerabilities, security contact and support period.'
 author: Patchpact
 branding:
   icon: shield
