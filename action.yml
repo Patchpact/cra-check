@@ -36,7 +36,7 @@ inputs:
     description: ENISA EU Vulnerability Database search API, used for exploited vulnerabilities. Empty to disable.
     default: https://euvdservices.enisa.europa.eu/api/search
   comment-on-pr:
-    description: Post the report as one pull request comment, updated on every run (true/false). Needs "pull-requests: write".
+    description: 'Post the report as one pull request comment, updated on every run (true/false). Needs "pull-requests: write".'
     default: 'true'
   github-token:
     description: Token used to comment on pull requests.

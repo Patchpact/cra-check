@@ -25,7 +25,7 @@ jobs:
   cra:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: patchpact/cra-check@v0
         with:
           security-contact: security@yourcompany.com
