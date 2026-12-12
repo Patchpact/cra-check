@@ -7,6 +7,7 @@ A GitHub Action that checks every release against what the EU **Cyber Resilience
 - **Actively exploited vulnerabilities**: flags components listed as exploited by ENISA's EU Vulnerability Database or the CISA Known Exploited Vulnerabilities catalogue, because the CRA requires a 24-hour early warning when an exploited vulnerability affects your product (Art. 14, in force since 11 September 2026).
 - **Vulnerability contact and disclosure policy**: looks for `SECURITY.md` and `security.txt`, and writes templates when they are missing (Annex I Part II(5)-(6)).
 - **Support period**: checks that you declared one (Art. 13(8)).
+- **Cryptography inventory (CBOM)**: finds the algorithms your source code uses (RSA, elliptic curves, Diffie-Hellman, MD5, SHA-1, DES, and post-quantum ML-KEM, ML-DSA, SLH-DSA) and the crypto libraries you depend on, with file and line, and adds them to the SBOM as CycloneDX cryptographic assets. It is the first step of the EU post-quantum roadmap: start by the end of 2026, high-risk uses done by 2030.
 
 It writes a readiness score and a report to the job summary, keeps one up-to-date comment on each pull request, and writes a readiness badge for your README. No account. The only data that leaves your runner is package names and versions sent to OSV.dev; the exploited lists are downloaded, not queried with your data. Zero dependencies: the Action does not download or execute third-party code.
 
@@ -49,12 +50,13 @@ jobs:
 | `write-templates` | `true` | Write `SECURITY.md` and `security.txt` templates to `patchpact-templates/` when missing |
 | `comment-on-pr` | `true` | Keep one report comment on the pull request, updated on every run |
 | `github-token` | `${{ github.token }}` | Token for the PR comment |
+| `crypto-scan` | `true` | Scan source code for cryptographic algorithms and add them to the SBOM as a CBOM. Nothing leaves the runner |
 | `badge-file` | `patchpact-badge.svg` | Where to write the readiness badge; empty to disable |
 | `patchpact-token` | | Upload key from the Patchpact dashboard, as a secret. When set, the SBOM from the default branch and from tags is sent for daily monitoring, alerts and the reporting clock. Pull requests are never uploaded |
 | `patchpact-url` | `https://patchpact.com` | Dashboard address |
 | `euvd-url` | ENISA search API | ENISA EU Vulnerability Database; empty to disable |
 
-Outputs: `sbom-path`, `components`, `vulnerabilities`, `exploited`, `readiness`.
+Outputs: `sbom-path`, `components`, `vulnerabilities`, `exploited`, `readiness`, `quantum-vulnerable`, `weak-crypto`.
 
 ## Daily monitoring (optional, paid)
 

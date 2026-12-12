@@ -48,7 +48,7 @@ export function toCycloneDX(components, { name = 'product', version = '0.0.0', n
     version: 1,
     metadata: {
       timestamp: now.toISOString(),
-      tools: { components: [{ type: 'application', name: 'patchpact-action', version: '0.1.0' }] },
+      tools: { components: [{ type: 'application', name: 'patchpact-action', version: '0.2.0' }] },
       component: { type: 'application', name, version, 'bom-ref': 'root' },
     },
     components: components.map(c => ({

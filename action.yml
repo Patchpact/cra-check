@@ -44,6 +44,9 @@ inputs:
   badge-file:
     description: Where to write the readiness badge (SVG). Empty to disable.
     default: patchpact-badge.svg
+  crypto-scan:
+    description: Scan your source code for cryptographic algorithms (RSA, elliptic curves, MD5, ML-KEM...) and add them to the SBOM as a CycloneDX CBOM (true/false).
+    default: 'true'
   patchpact-token:
     description: Upload key from the Patchpact dashboard (store it as a secret). When set, the SBOM from the default branch and tags is sent for daily monitoring and alerts.
     default: ''
@@ -61,6 +64,10 @@ outputs:
     description: Number of actively exploited vulnerabilities found.
   readiness:
     description: Readiness score from 0 to 100.
+  quantum-vulnerable:
+    description: Number of quantum-vulnerable algorithms (RSA, elliptic curves, Diffie-Hellman) found in the source.
+  weak-crypto:
+    description: Number of weak algorithms (MD5, SHA-1, DES, RC4) found in the source.
 runs:
   using: node24
   main: src/index.js

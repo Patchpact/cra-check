@@ -19,6 +19,7 @@ try {
     kevUrl: input('kev-url', 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'),
     euvdUrl: input('euvd-url', 'https://euvdservices.enisa.europa.eu/api/search'),
     badgeFile: input('badge-file', 'patchpact-badge.svg'),
+    cryptoScan: bool(input('crypto-scan', 'true')),
   })
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + '\n')
   else console.log(report)

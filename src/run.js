@@ -5,6 +5,7 @@ import { queryOsv, loadKev, loadEuvd, markExploited, sortFindings, shouldFail } 
 import { checkRepo, readinessScore, securityMdTemplate, securityTxtTemplate } from './checks.js'
 import { renderReport } from './report.js'
 import { badgeSvg } from './badge.js'
+import { scanCrypto, toCbomComponents } from './crypto.js'
 
 function productName(root) {
   for (const f of ['package.json', 'composer.json']) {
@@ -21,6 +22,8 @@ export async function run(opts, { fetchFn = fetch, log = console.log } = {}) {
 
   const sbomPath = opts.sbomFile || 'patchpact-sbom.cdx.json'
   const sbom = toCycloneDX(components, product)
+  const crypto = opts.cryptoScan === false ? null : scanCrypto(root, components)
+  if (crypto?.algorithms.length) sbom.components.push(...toCbomComponents(crypto))
   writeFileSync(join(root, sbomPath), JSON.stringify(sbom, null, 2))
 
   let findings = []
@@ -52,14 +55,15 @@ export async function run(opts, { fetchFn = fetch, log = console.log } = {}) {
 
   const score = readinessScore({ sbomOk: components.length > 0, vulnCheckOk: vulnCheck.ok && kevCheck.ok, findings, repo })
   if (opts.badgeFile) writeFileSync(join(root, opts.badgeFile), badgeSvg(score))
-  const report = renderReport({ product: product.name, components, files, errors, findings, vulnCheck, kevCheck, repo, score, sbomPath, templates, badgeFile: opts.badgeFile })
+  const report = renderReport({ product: product.name, components, files, errors, findings, vulnCheck, kevCheck, repo, score, sbomPath, templates, badgeFile: opts.badgeFile, crypto })
   const failed = shouldFail(findings, opts.failOn)
 
   for (const f of findings.filter(x => x.exploited)) log(`::error title=Actively exploited vulnerability::${f.component.name}@${f.component.version} ${f.exploitedBy.map(h => h.matched + ' (' + h.source + ')').join(', ')} is known to be actively exploited. CRA Art. 14: 24-hour early warning if your product is affected.`)
   for (const f of findings.filter(x => !x.exploited && ['CRITICAL', 'HIGH'].includes(x.severity))) log(`::warning title=${f.severity} vulnerability::${f.component.name}@${f.component.version} ${f.id}${f.fixed.length ? ' fixed in ' + f.fixed.join(', ') : ''}`)
+  for (const a of crypto?.algorithms.filter(x => x.status === 'weak') ?? []) log(`::notice title=Weak cryptography (${a.name})::${a.count} use(s), first in ${a.occurrences[0].location}:${a.occurrences[0].line}. Fine for checksums and cache keys; not for passwords, signatures or encryption.`)
   if (!vulnCheck.ok) log(`::warning title=Vulnerability check failed::${vulnCheck.error}`)
   if (!kevCheck.ok) log(`::warning title=Exploited check failed::${kevCheck.error}`)
   if (kevCheck.partial) log(`::warning title=Exploited check partial::${kevCheck.partial}`)
 
-  return { report, failed, outputs: { 'sbom-path': sbomPath, components: components.length, vulnerabilities: findings.length, exploited: findings.filter(f => f.exploited).length, readiness: score }, findings, sbom, repo, product }
+  return { report, failed, outputs: { 'sbom-path': sbomPath, components: components.length, vulnerabilities: findings.length, exploited: findings.filter(f => f.exploited).length, readiness: score, 'quantum-vulnerable': crypto?.summary.vulnerable ?? 0, 'weak-crypto': crypto?.summary.weak ?? 0 }, findings, crypto, sbom, repo, product }
 }
